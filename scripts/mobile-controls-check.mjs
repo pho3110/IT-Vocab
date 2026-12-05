@@ -1,4 +1,4 @@
-﻿import { chromium, expect } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -16,7 +16,7 @@ try {
       }));
       if (small.length) failures.push({ route, width, small });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} overflow at ${width}`).toBe(true);
-      const nav = await page.locator('.liquid-nav .nav-item').evaluateAll(es => es.map(e => { const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }));
+      const nav = await page.getByRole('navigation', { name: 'Điều hướng chính' }).locator('button').evaluateAll(es => es.map(e => { const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }));
       for (let i=1;i<nav.length;i++) expect(nav[i].x >= nav[i-1].x + nav[i-1].w - 1).toBe(true);
     }
     await page.setViewportSize({ width: 390, height: 844 });

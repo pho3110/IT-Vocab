@@ -8,6 +8,13 @@ const errors = [];
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1, hasTouch: true });
   const page = await context.newPage();
+  async function go(p, name) {
+    // Wait for the navigation bar to settle (4 tabs <= 1024px, 7 links > 1024px).
+    const compact = p.viewportSize().width <= 1024;
+    await expect(p.getByRole('navigation', { name: 'Điều hướng chính' }).locator('button')).toHaveCount(compact ? 4 : 7);
+    if (!await p.getByRole('button', { name, exact: true }).isVisible()) await p.getByRole('button', { name: 'Thêm', exact: true }).click();
+    await p.getByRole('button', { name, exact: true }).click();
+  }
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://localhost:4173/');
   await expect(page.getByRole('heading', { name: /Chào bạn/ })).toBeVisible();
@@ -72,7 +79,7 @@ try {
     await page.getByRole('button', { name: i === firstLessonLength - 1 ? 'Xem kết quả' : 'Từ tiếp theo', exact: true }).click();
   }
   await expect(page.getByRole('heading', { name: 'Thêm một bước tiến!' })).toBeVisible();
-  await page.getByRole('button', { name: 'Từ điển của bạn', exact: true }).click();
+  await go(page, 'Từ điển của bạn');
   await expect(page.locator('.word-row')).toHaveCount(24);
   const libraryNodes = await page.locator('*').count();
   await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
@@ -98,7 +105,7 @@ try {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Cài đặt & offline', exact: true }).click();
+  await go(page, 'Cài đặt & offline');
   const before = await page.evaluate(() => localStorage.getItem('it-words-progress-v1'));
   expect(JSON.parse(before).favorites).toContain('3D-5');
   await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
@@ -120,7 +127,7 @@ try {
   await page.reload();
   await expect(page.getByRole('heading', { name: /Chào bạn/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Đang offline/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Từ điển của bạn', exact: true }).click();
+  await go(page, 'Từ điển của bạn');
   await page.getByRole('searchbox').fill('government');
   await expect(page.getByRole('heading', { name: 'government (n)', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Các unit', exact: true }).click();
@@ -139,10 +146,10 @@ try {
   const cdp = await desktop.newCDPSession(desktopPage);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await desktopPage.setViewportSize({ width: 390, height: 844 });
-  await desktopPage.getByRole('button', { name: 'Từ điển của bạn', exact: true }).click();
+  await go(desktopPage, 'Từ điển của bạn');
   await desktopPage.getByRole('searchbox').fill('attachment');
   await expect(desktopPage.getByRole('heading', { name: 'attachment (n)', exact: true })).toBeVisible();
   await cdp.detach();
   await desktop.close();
-  console.log(`Browser QA passed: Liquid Glass theme; 320/390/768px layouts; dictionary 24-row pagination and global search, including at 4x CPU slowdown; favorites; flashcards; quiz; backup; progress persistence; real offline search and learning. Initial dictionary: 24 rows, ${libraryNodes} DOM elements (previously 350 rows / 4285 elements).`);
+  console.log(`Browser QA passed: STUDY4 theme; 320/390/768px layouts; dictionary 24-row pagination and global search, including at 4x CPU slowdown; favorites; flashcards; quiz; backup; progress persistence; real offline search and learning. Initial dictionary: 24 rows, ${libraryNodes} DOM elements.`);
 } finally { await browser.close(); }

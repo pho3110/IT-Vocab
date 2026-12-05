@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { translationQuestions, TRANSLATION_PAGE_SIZE, validateGrade } from './translations.js';
-import './translations.css';
 
 const storageKey = 'it-words-handout01-translations-v1';
 function readDrafts() {

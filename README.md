@@ -39,11 +39,9 @@ Mở địa chỉ Vite in ra (thường là `http://localhost:5173`). Nếu Powe
 
 ## Tính năng
 
-- Giao diện Liquid Glass theo ảnh tham khảo: nền xanh đen, kính tối trong suốt, viền sáng, 6 tab trong thanh viên thuốc và nút Cài đặt tròn tách riêng; tab được chọn có màu cyan. Dùng font hệ thống, không tải tài nguyên ngoài. Thanh điều hướng có nền đặc dự phòng và hỗ trợ giảm độ trong suốt/chuyển động theo thiết bị.
-- Thanh điều hướng có một lớp kính trượt theo nút khi rê chuột hoặc dùng bàn phím. Trên điện thoại, nhấn giữ và kéo ngang để kính bám theo ngón tay liên tục; thả vào tab để chuyển trang, thả ra ngoài hoặc bị hủy thao tác để trả kính về tab hiện tại. Chỉ vùng thanh điều hướng chặn cuộn khi kéo; nội dung trang vẫn cuộn bình thường. Lớp kính co giãn nhẹ lúc chuyển tab; chế độ giảm chuyển động tắt hiệu ứng phụ. Kiểm tra bằng `node scripts/liquid-nav-check.mjs` khi preview chạy ở cổng 4173 (có mô phỏng chuỗi sự kiện chạm/kéo/thả thực của trình duyệt).
-- Chuyển động lấy cảm hứng từ iOS: kính chuyển bằng lò xo có độ hãm, có thể đổi hướng giữa chuyển động và giữ một phần vận tốc khi thả tay. Kéo trực tiếp cập nhật `transform` theo khung hình, không render React trên từng lần di tay. Chỉ animate tiêu đề và các bề mặt nhỏ khi chuyển trang, không làm mờ/di chuyển cả trang đề thi dài; nút có phản hồi nhấn/thả và flashcard lật 3D. Nền gradient dùng một lớp cố định; chỉ thanh điều hướng đứng yên làm mờ nền, lớp kính di chuyển không blur chồng. Hỗ trợ Giảm chuyển động, kể cả khi người dùng đổi thiết lập trong lúc đang dùng app. Đây là giao diện web lấy cảm hứng từ iOS, chưa được xác nhận trên iPhone thật trong môi trường kiểm tra hiện tại.
-- Đối chiếu [Meet Liquid Glass của Apple](https://developer.apple.com/videos/play/wwdc2025/219/): bổ sung kính nổi khi chạm, biến dạng gel theo vận tốc, vệt phản quang và ánh sáng lan trong thanh điều hướng; biểu tượng được nâng nhẹ ở vị trí xem trước. Cảm ứng rõ hơn chuột; thả tay trả vật liệu về trạng thái nghỉ. Đây là mô phỏng ánh sáng/chuyển động bằng CSS và Web Animations, không sử dụng shader hay API Liquid Glass gốc của Apple. Biến dạng kính theo tay giới hạn ở điều hướng, hỗ trợ Giảm chuyển động/Giảm độ trong suốt/Tăng tương phản; không có vòng hoạt ảnh chạy liên tục khi nghỉ.
-- Vật liệu kính và phản hồi ánh sáng được áp dụng cho toàn bộ trang: nút, thẻ unit/thống kê, từ điển, flashcard/quiz, luyện dịch, đề thi và cài đặt. Một bộ lắng nghe sự kiện chung cập nhật phản quang theo con trỏ/ngón tay; không chặn sự kiện cuộn/nhập/chọn và không render React theo từng lần di tay. Nội dung đọc dài giữ nền tối rõ chữ; không thêm blur vào mọi thẻ. Kiểm tra bằng `node scripts/global-glass-check.mjs` khi preview chạy cổng 4173.
+- **Giao diện phong cách STUDY4 (12/2026):** Loại bỏ hoàn toàn hiệu ứng kính mờ Liquid Glass cũ, chuyển sang thiết kế học thuật phẳng, sáng sủa trong một stylesheet duy nhất `src/study4.css` (nền xám sáng `#f5f7fa`, thẻ trắng sắc nét `#ffffff`, màu xanh navy thương hiệu `#35509a`, hỗ trợ chuyển sang Chế độ Tối hoặc Tự động theo thiết bị qua khóa `it-words-theme-v1`).
+- **Điều hướng chuẩn web học tập:** Thanh Top Navbar cố định phía trên với gạch chân mục đang mở trên máy tính (`> 1024px`), tự chuyển sang thanh Tab Bar 4 mục phẳng dưới đáy kèm menu ngăn kéo “Thêm” trên điện thoại/máy tính bảng (`<= 1024px`).
+- **Phòng luyện đề kiểu STUDY4:** Trang **Đề thi** bổ sung **Bảng câu hỏi (Question Palette 1–30)** bám cố định bên phải để bấm nhảy nhanh tới từng câu và theo dõi câu đã làm / đúng / sai; phần Đọc hiểu hiển thị **chia 2 cột (Bài đọc bên trái – Câu hỏi bên phải)** trên màn hình rộng. Kiểm tra bằng `node scripts/theme-check.mjs` và `node scripts/exam-check.mjs`.
 - Tối ưu điện thoại: từ điển chia trang, tối đa 24 từ trên màn hình với nút Trang trước / Trang sau; tìm kiếm vẫn quét toàn bộ 350 thẻ. Chỉ mục tìm kiếm được chuẩn hóa một lần, hàng từ vựng được memo hóa, cập nhật thời gian dừng khi ẩn trang hoặc đang học. Hiệu ứng blur giới hạn ở thanh điều hướng và lớp kính trượt, không có hoạt ảnh trang trí liên tục; ô tìm kiếm 16px tránh tự phóng to trên iPhone.
 - Tổng quan, tiến độ theo unit và lesson; giao diện responsive và thanh điều hướng trên điện thoại.
 - Flashcard: bấm Đã nhớ / Chưa nhớ ngay ở mặt trước, hoặc lật thẻ để xem nghĩa và nghe phát âm rồi đánh giá.
@@ -82,10 +80,13 @@ Safari, Chrome và ứng dụng đã cài có thể dùng bộ lưu trữ khác 
 src/data.js          Bộ từ được tạo từ dữ liệu nguồn, ID cũ được giữ nguyên
 content/             Bản trích xuất PDF, bản dịch, báo cáo đủ mục và ID bản cũ
 src/study.js         Lịch ôn, kiểm tra bản sao, tìm kiếm và đáp án quiz
-src/App.jsx          Giao diện, điều hướng, phiên học và lưu tiến độ
-src/styles.css       Giao diện desktop/mobile, không dùng thư viện CSS
-src/liquid-glass.css Chủ đề kính sáng, giao diện thẻ/nút và thanh điều hướng nổi trên mobile
-src/reference-glass.css Kính tối và thanh điều hướng theo ảnh tham khảo của người dùng
+src/App.jsx                Điều phối trang, tiến độ học, sao lưu và trạng thái PWA
+src/components/Navbar.jsx  Top Navbar kiểu STUDY4 (desktop) và Tab Bar + sheet (mobile)
+src/components/StudySession.jsx Trình học Flashcard lật 3D và Quiz 4 lựa chọn
+src/components/WordLibrary.jsx  Từ điển 350 mục từ, tìm kiếm không dấu, phân trang 24 hàng
+src/components/Icon.jsx    Bộ biểu tượng SVG nội tuyến và nhãn nguồn bài học
+src/ExamPractice.jsx       Phòng luyện đề có Bảng câu hỏi 1–30 và chia đôi màn hình bài đọc
+src/study4.css             Hệ thống giao diện phẳng phong cách STUDY4 (Sáng/Tối/Tự động)
 scripts/build-pwa.mjs Tạo PNG icon và service worker từ asset thực tế của bản build
 test/                Kiểm tra dữ liệu, lịch ôn, backup, quiz và cache offline
 ```

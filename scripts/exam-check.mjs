@@ -8,8 +8,12 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  async function openExam(p = page) {
+    if (!await p.getByRole('button', { name: 'Đề thi', exact: true }).isVisible()) await p.getByRole('button', { name: 'Thêm', exact: true }).click();
+    await p.getByRole('button', { name: 'Đề thi', exact: true }).click();
+  }
   await page.goto('http://localhost:4173/');
-  await page.getByRole('button', { name: 'Đề thi', exact: true }).tap();
+  await openExam();
   await expect(page.getByRole('heading', { name: 'Đề thi tổng hợp' })).toBeVisible();
   await page.getByRole('button', { name: 'Tạo đề trộn & bắt đầu' }).click();
   const snapshot = JSON.parse(await page.evaluate(key => localStorage.getItem(key), EXAM_STORAGE_KEY));
@@ -41,7 +45,7 @@ try {
   await page.getByRole('button', { name: 'Câu nói 1', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Tải bản ghi' })).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Đề thi', exact: true }).click();
+  await openExam();
   await expect(page.locator('.exam-matching select').first()).toHaveValue(exam.language[0].answer);
   await skills.getByRole('button', { name: 'Viết', exact: true }).click();
   await expect(page.locator('.exam-written textarea').first()).toHaveValue('Bản dịch thử của tôi');
@@ -74,7 +78,7 @@ try {
   const olderExam = createExam(123);
   await page.evaluate(({ key, version, matchingId }) => localStorage.setItem(key, JSON.stringify({ version, seed: 123, startedAt: Date.now() - 7 * 86400000, answers: { [matchingId]: 'Old option outside the new A–F column' }, submitted: false })), { key: EXAM_STORAGE_KEY, version: BANK_VERSION, matchingId: olderExam.language[0].id });
   await page.reload();
-  await page.getByRole('button', { name: 'Đề thi', exact: true }).click();
+  await openExam();
   await expect(page.locator('.exam-result')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Nộp bài', exact: true })).toBeEnabled();
   await expect(page.getByRole('timer')).toHaveCount(0);
@@ -83,7 +87,7 @@ try {
   await expect(page.getByRole('button', { name: 'Sẵn sàng offline' })).toBeVisible();
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: 'Đề thi', exact: true }).click();
+  await openExam();
   await expect(page.locator('.exam-result')).toHaveCount(0);
   await page.getByRole('button', { name: 'Trộn đề mới' }).click();
   await page.getByRole('button', { name: 'Xác nhận', exact: true }).click();
@@ -98,7 +102,7 @@ try {
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied for test', 'NotAllowedError'); };
   });
   await denied.goto('http://localhost:4173/');
-  await denied.getByRole('button', { name: 'Đề thi', exact: true }).click();
+  await openExam(denied);
   await denied.getByRole('group', { name: 'Kỹ năng trong đề thi' }).getByRole('button', { name: 'Nói', exact: true }).click();
   await denied.getByRole('button', { name: 'Ghi âm câu trả lời', exact: true }).click();
   await expect(denied.getByRole('alert')).toContainText('Chưa có quyền dùng micro');

@@ -20,6 +20,10 @@ try {
   });
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
+  async function go(name) {
+    if (!await page.getByRole('button', { name, exact: true }).isVisible()) await page.getByRole('button', { name: 'Thêm', exact: true }).click();
+    await page.getByRole('button', { name, exact: true }).click();
+  }
   await page.goto('http://localhost:4173/');
   await expect(page.getByRole('button', { name: /Sẵn sàng offline/ })).toBeVisible();
   async function openLesson(mode) {
@@ -42,7 +46,7 @@ try {
   await flip();
   await page.getByRole('button', { name: 'Đã nhớ', exact: true }).click();
   expect(await page.evaluate(() => window.speechPlaying)).toBe(false);
-  await page.getByRole('button', { name: 'Cài đặt & offline', exact: true }).click();
+  await go('Cài đặt & offline');
   await page.getByLabel('Tốc độ', { exact: true }).selectOption('0.7');
   await openLesson('Làm quiz');
   async function answerQuiz(correct) {
@@ -62,7 +66,7 @@ try {
   await context.setOffline(true);
   await openLesson('Học flashcard');
   await flip(.7); await flip(.7);
-  await page.getByRole('button', { name: 'Cài đặt & offline', exact: true }).click();
+  await go('Cài đặt & offline');
   expect(await page.evaluate(() => window.speechPlaying)).toBe(false);
   await page.getByLabel('Giọng đọc', { exact: true }).selectOption('remote-en');
   await openLesson('Học flashcard');

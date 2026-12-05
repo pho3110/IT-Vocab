@@ -7,10 +7,14 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  async function go(name) {
+    if (!await page.getByRole('button', { name, exact: true }).isVisible()) await page.getByRole('button', { name: 'Thêm', exact: true }).click();
+    await page.getByRole('button', { name, exact: true }).click();
+  }
   await page.goto('http://localhost:4173/');
   const legacyDraft = JSON.stringify({ 'test-1-31': 'Bản nháp bộ đề cũ' });
   await page.evaluate(value => localStorage.setItem('it-words-translations-v1', value), legacyDraft);
-  await page.getByRole('button', { name: 'Luyện dịch', exact: true }).click();
+  await go('Luyện dịch');
   await expect(page.getByRole('heading', { name: 'Luyện dịch IT' })).toBeVisible();
   await expect(page.getByText(/50 câu nguyên văn Handout 01/)).toBeVisible();
   await expect(page.getByRole('button', { name: /^Đề \d/ })).toHaveCount(0);
@@ -33,7 +37,7 @@ try {
   await page.getByRole('button', { name: 'Xem đáp án tham khảo' }).last().click();
   await expect(page.locator('.translation-reference').last()).toHaveText(translationQuestions[49].reference);
   await page.reload();
-  await page.getByRole('button', { name: 'Luyện dịch', exact: true }).click();
+  await go('Luyện dịch');
   await expect(page.locator('textarea').first()).toHaveValue('Bản dịch nháp câu một');
   await page.getByRole('button', { name: 'Câu 41–50', exact: true }).click();
   await expect(page.locator('textarea').last()).toHaveValue('Bản dịch câu năm mươi');
@@ -59,7 +63,7 @@ try {
   await expect(page.getByRole('button', { name: 'Sẵn sàng offline' })).toBeVisible();
   await page.context().setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: 'Luyện dịch', exact: true }).click();
+  await go('Luyện dịch');
   await page.getByRole('button', { name: 'Câu 41–50', exact: true }).click();
   await expect(page.locator('textarea').last()).toHaveValue('Bản dịch đã sửa');
   await expect(page.getByRole('button', { name: 'Chấm bài / 10' })).toBeDisabled();

@@ -7,11 +7,15 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  async function openExam() {
+    if (!await page.getByRole('button', { name: 'Đề thi', exact: true }).isVisible()) await page.getByRole('button', { name: 'Thêm', exact: true }).click();
+    await page.getByRole('button', { name: 'Đề thi', exact: true }).click();
+  }
   async function load(seed, version = 2) {
     await page.goto('http://localhost:4173/');
     await page.evaluate(({ key, seed, version }) => localStorage.setItem(key, JSON.stringify({ version, seed, startedAt: 1700000000000, answers: {}, submitted: false })), { key: EXAM_STORAGE_KEY, seed, version });
     await page.reload();
-    await page.getByRole('button', { name: 'Đề thi', exact: true }).click();
+    await openExam();
   }
   const seeds = new Map();
   let readingSeed, emailSeed;
@@ -39,7 +43,7 @@ try {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
     await page.reload();
-    await page.getByRole('button', { name: 'Đề thi', exact: true }).click();
+    await openExam();
     await page.getByRole('button', { name: 'Nói', exact: true }).click();
     await page.getByRole('button', { name: 'Hội thoại', exact: true }).click();
     await expect(page.locator('#exam-speaking-notes')).toHaveValue('My dialogue notes');
